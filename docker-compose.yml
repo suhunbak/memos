@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    image: brain-dogfood:latest
+    ports:
+      - "${HOST_PORT:-5093}:5093"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./static/uploads:/app/static/uploads
+      - ./logs:/app/logs
+      # 선택: 호스트의 config.json을 컨테이너에 연결하려면 아래 주석 해제
+      # - ./config.json:/app/config.json:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:5093/login')\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
